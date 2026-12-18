@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ASCII"?>
+<sdkproject:SdkProject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sdkproject="http://www.xilinx.com/sdkproject" name="tema8_CD_6404" location="D:/IEEIA_IAIE/Anul_IV/Semestrul_1/Proiecte/Proiect_PATR/Tema8_PATR/code/tema8_CD_6404" platform="D:/IEEIA_IAIE/Anul_IV/Semestrul_1/Proiecte/Proiect_PATR/Tema8_PATR/code/Vivado_platform/export/Vivado_platform/Vivado_platform.xpfm" platformUID="xilinx:::0.0(custom)" systemProject="tema8_CD_6404_system" sysConfig="Vivado_platform" runtime="C/C++" cpu="freertos10_xilinx_domain" cpuInstance="microblaze_0" os="freertos10_xilinx" mssSignature="717b2caa0e0498f93f10237497647003">
+  <configuration name="Debug" id="xilinx.gnu.mb.exe.debug.385748739">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+    <lastBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <configuration name="Release" id="xilinx.gnu.mb.exe.release.1688828032" dirty="true">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <template appTemplateName="freertos_hello_world"/>
+</sdkproject:SdkProject>

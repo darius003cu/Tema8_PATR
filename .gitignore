@@ -1,0 +1,68 @@
+
+# ==========================================
+# Xilinx Vitis 2020.2 / XSDK
+# ==========================================
+
+# Eclipse workspace metadata
+.metadata/
+.settings/
+
+# Eclipse project metadata (keep .project and .cproject)
+*.launch
+
+# ==========================================
+# Build artifacts
+# ==========================================
+
+Debug/
+Release/
+build/
+_build/
+
+*.o
+*.obj
+*.a
+*.lib
+*.elf
+*.out
+*.bin
+*.hex
+*.map
+*.d
+*.su
+*.cyclo
+*.gcda
+*.gcno
+
+# ==========================================
+# Xilinx generated files
+# ==========================================
+
+*.log
+*.jou
+*.wdb
+*.str
+*.pb
+*.ltx
+*.bit
+*.mmi
+
+# ==========================================
+# Temporary files
+# ==========================================
+
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Vitis generated build directories
+# ==========================================
+
+Xilinx/
+_workspace/
