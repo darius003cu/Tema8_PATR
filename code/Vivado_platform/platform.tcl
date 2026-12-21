@@ -16,3 +16,6 @@ platform write
 platform generate -domains 
 platform active {Vivado_platform}
 platform generate
+platform generate
+platform active {Vivado_platform}
+bsp reload

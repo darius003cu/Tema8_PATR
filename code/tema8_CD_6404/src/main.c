@@ -1,0 +1,121 @@
+/*
+    Copyright (C) 2017 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
+    Copyright (c) 2012 - 2020 Xilinx, Inc. All Rights Reserved.
+	SPDX-License-Identifier: MIT
+
+
+    http://www.FreeRTOS.org
+    http://aws.amazon.com/freertos
+
+
+    1 tab == 4 spaces!
+ */
+
+/* FreeRTOS includes. */
+#include "FreeRTOS.h"
+#include "task.h"
+#include "queue.h"
+#include "timers.h"
+#include "event_groups.h"
+/* Xilinx includes. */
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xgpio.h"
+
+//=======================================================================//
+// CONSTANTE
+//=======================================================================//
+
+#define BTN0		0x01
+#define BTN1		0x02
+
+//=======================================================================//
+// VARIABILE
+//=======================================================================//
+
+static EventGroupHandle_t 	btnGroup;
+static TaskHandle_t			xProc1;
+
+//=======================================================================//
+// PROTOTIPURI DE FUNCTII
+//=======================================================================//
+
+void init_perif(void); // initializare periferice
+
+/*-----------------------------------------------------------*/
+
+XGpio led, btn, sw;
+
+static void prvProces1( void *pvParameters);
+
+int main( void )
+{
+
+	init_perif();
+
+	xTaskCreate( prvProces1,
+			( const char * ) "DC_Proces1",
+			configMINIMAL_STACK_SIZE,
+			NULL,
+			tskIDLE_PRIORITY,
+			xProc1 );
+
+	btnGroup = xEventGroupCreate();
+
+	if( btnGroup == NULL )
+	{
+		xil_printf( "Grupul de evenimente pentru butoane NU a fost creat.\r\n" );
+	}
+	else
+	{
+		xil_printf( "Grupul de evenimente pentru butoane a fost creat.\r\n" );
+	}
+
+	XGpio_InterruptGlobalEnable(&btn);
+	XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
+
+	vTaskStartScheduler();
+	for( ;; );
+}
+
+static void prvProces1( void *pvParameters)
+{
+	extern XGpio btn;
+	EventBits_t evenimente;
+
+	for( ;; )
+	{
+		XGpio_DiscreteRead(&btn, 1);
+		evenimente = xEventGroupGetBits( btnGroup );
+		switch (evenimente)
+		{
+		case BTN0: xil_printf("Buton 0 apasat\r\n");break;
+		case BTN1: xil_printf("Buton 1 apasat\r\n");break;
+		}
+
+		evenimente = xEventGroupWaitBits(
+				btnGroup,
+				BTN0 | BTN1,
+				pdTRUE,
+				pdTRUE,
+				5000 );
+	}
+}
+
+void init_perif()
+{
+	extern XGpio led, btn, sw;
+
+	// Initializare sw
+	XGpio_Initialize(&sw, XPAR_AXI_GPIO_0_DEVICE_ID);
+	XGpio_SetDataDirection(&sw, 1, 0xFFFF);
+
+	// Initializare led
+	XGpio_Initialize(&led, XPAR_AXI_GPIO_1_DEVICE_ID);
+	XGpio_SetDataDirection(&led, 1, 0x0000);
+
+	// Initializare butoane
+	XGpio_Initialize(&btn, XPAR_AXI_GPIO_2_DEVICE_ID);
+	XGpio_SetDataDirection(&btn, 1, 0xFFFF);
+}
+
