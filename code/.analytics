@@ -71,3 +71,23 @@ timestamp=[2026-12-21 13:11:57], mode=BUILD, duration=0:00:00.929, duration_ms=9
 timestamp=[2026-12-21 13:11:58], mode=BUILD, duration=0:00:00.113, duration_ms=113, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
 timestamp=[2026-12-21 13:14:10], mode=BUILD, duration=0:00:00.317, duration_ms=317, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
 timestamp=[2026-12-21 13:14:11], mode=BUILD, duration=0:00:00.175, duration_ms=175, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 13:43:58], mode=WORKBENCH_START, duration=0:00:09.527, duration_ms=9527, data={}
+timestamp=[2026-12-22 13:43:59], mode=WORKBENCH_UI_INIT, duration=0:00:00.623, duration_ms=623, data={editors_count=10, platform_editors_count=7, projects_count=4, platform_projects_count=1, active_platform_editor=true, projects=RemoteSystemsTempFiles,Vivado_platform,tema8_CD_6404,tema8_CD_6404_system}
+timestamp=[2026-12-22 13:43:59], mode=PLATFORM_REPOSITORY_INIT, duration=0:00:00.098, duration_ms=98, data={}
+timestamp=[2026-12-22 14:17:49], mode=WORKBENCH_START, duration=0:00:24.646, duration_ms=24646, data={}
+timestamp=[2026-12-22 14:17:51], mode=WORKBENCH_UI_INIT, duration=0:00:02.051, duration_ms=2051, data={editors_count=14, platform_editors_count=10, projects_count=4, platform_projects_count=1, active_platform_editor=true, projects=RemoteSystemsTempFiles,Vivado_platform,tema8_CD_6404,tema8_CD_6404_system}
+timestamp=[2026-12-22 14:17:53], mode=PLATFORM_REPOSITORY_INIT, duration=0:00:00.119, duration_ms=119, data={}
+timestamp=[2026-12-22 14:21:25], mode=PLATFORM_GENERATION, duration=0:00:05.236, duration_ms=5236, data={name=Vivado_platform}
+timestamp=[2026-12-22 14:22:04], mode=BUILD, duration=0:00:05.408, duration_ms=5408, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:22:04], mode=BUILD, duration=0:00:00.175, duration_ms=175, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:22:58], mode=BUILD, duration=0:00:00.118, duration_ms=118, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:22:58], mode=BUILD, duration=0:00:00.108, duration_ms=108, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:24:40], mode=BUILD, duration=0:00:00.113, duration_ms=113, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:24:40], mode=BUILD, duration=0:00:00.104, duration_ms=104, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:55:03], mode=PLATFORM_GENERATION, duration=0:00:01.244, duration_ms=1244, data={name=Vivado_platform}
+timestamp=[2026-12-22 14:55:19], mode=BUILD, duration=0:00:00.106, duration_ms=106, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 14:55:19], mode=BUILD, duration=0:00:00.166, duration_ms=166, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 15:05:58], mode=PLATFORM_GENERATION, duration=0:00:01.246, duration_ms=1246, data={name=Vivado_platform}
+timestamp=[2026-12-22 15:06:02], mode=BUILD, duration=0:00:00.303, duration_ms=303, data={name=tema8_CD_6404, configuration=Debug, clean_build=true}
+timestamp=[2026-12-22 15:06:04], mode=BUILD, duration=0:00:01.322, duration_ms=1322, data={name=tema8_CD_6404, configuration=Debug, clean_build=false}
+timestamp=[2026-12-22 15:06:04], mode=BUILD, duration=0:00:00.173, duration_ms=173, data={name=tema8_CD_6404_system, configuration=Debug, clean_build=false}

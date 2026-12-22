@@ -8,7 +8,7 @@
 Vivado_platform
     </sdx:description>
     <sdx:hardwarePlatforms>
-        <sdx:hardwarePlatform sdx:path="hw" sdx:name="mb_boolean_freertos_wrapper.xsa"/>
+        <sdx:hardwarePlatform sdx:path="hw" sdx:name="mb_boolean_wrapper.xsa"/>
     </sdx:hardwarePlatforms>
     <sdx:softwarePlatforms>
         <sdx:softwarePlatform sdx:path="sw" sdx:name="Vivado_platform.spfm"/>
