@@ -3,7 +3,6 @@
 	<name>tema8_CD_6404</name>
 	<comment>Created by Vitis v2020.2</comment>
 	<projects>
-		<project>Vivado_platform</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>

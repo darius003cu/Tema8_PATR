@@ -9,22 +9,9 @@
 # -out option specifies the output directory of the platform project.
 
 platform create -name {Vivado_platform}\
--hw {D:\IEEIA_IAIE\Anul_IV\Semestrul_1\PATR\mb_boolean_freertos\mb_boolean_freertos_wrapper.xsa}\
+-hw {D:\IEEIA_IAIE\Anul_IV\Semestrul_1\PATR\mb_boolean_freertos\mb_boolean_wrapper.xsa}\
 -proc {microblaze_0} -os {freertos10_xilinx} -fsbl-target {psu_cortexa53_0} -out {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/Proiecte/Proiect_PATR/Tema8_PATR/code}
 
 platform write
 platform generate -domains 
-platform active {Vivado_platform}
 platform generate
-platform generate
-platform active {Vivado_platform}
-bsp reload
-platform active {Vivado_platform}
-bsp reload
-platform active {Vivado_platform}
-platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_freertos_wrapper.xsa}
-platform generate
-platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
-platform generate -domains 
-platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
-platform generate -domains 
