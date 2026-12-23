@@ -15,3 +15,4 @@ platform create -name {Vivado_platform}\
 platform write
 platform generate -domains 
 platform generate
+platform generate -domains 
