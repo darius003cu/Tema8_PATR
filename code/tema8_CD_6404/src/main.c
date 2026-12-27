@@ -30,6 +30,12 @@
 #define BTN1				0x02
 #define BTN2				0x04
 #define BTN3				0x08
+#define EV_BTN				0x01
+#define TIMER_ID	1
+#define DELAY_20_SECONDS	20000UL
+#define DELAY_1_SECOND		1000UL
+#define DELAY_10MS	10UL
+#define TIMER_CHECK_THRESHOLD	9999
 #define LUNGIME_COADA 		8
 #define LATIME_MAX_COADA 	sizeof(uint8_t)
 
@@ -88,28 +94,35 @@ int main( void )
 static void prvProces1( void *pvParameters)
 {
 	extern XGpio btn;
-	EventBits_t evenimente;
-
-	XGpio_InterruptClear( &btn, XGPIO_IR_CH1_MASK );
-	XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
-
+	uint8_t btn0_state, prevBtn0_state;
+	uint8_t btn_code;
+	prevBtn0_state = XGpio_DiscreteRead(&btn, 1) & 0x01;
 
 	for( ;; )
 	{
-		XGpio_DiscreteRead(&btn, 1);
-		evenimente = xEventGroupGetBits( btnGroup );
+		xEventGroupWaitBits( btnGroup, EV_BTN, pdTRUE, pdFALSE, portMAX_DELAY );
+		vTaskDelay(2*DELAY_10MS);
 
+		btn0_state = XGpio_DiscreteRead(&btn, 1) & 0x01;
+		if((btn0_state & 0x01) == 1 && prevBtn0_state == 0)
+		{
+			btn_code = BTN0;
+			xQueueSend(xQueue, &btn_code, 0);
+		}
+		prevBtn0_state = btn0_state;
+		XGpio_InterruptClear( &btn, XGPIO_IR_CH1_MASK );
+		XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
 	}
 }
 
 void btnInterrupt( void *CallbackRef )
 {
+	BaseType_t flag = pdFALSE;
 	XGpio *pBtn = ( XGpio * ) CallbackRef;   /* same as &btn */
-
-
 	XGpio_InterruptDisable(pBtn, XGPIO_IR_CH1_MASK);
-
 	XGpio_InterruptClear( pBtn, XGPIO_IR_CH1_MASK );
+	xEventGroupSetBitsFromISR( btnGroup, EV_BTN, &flag );
+	portYIELD_FROM_ISR( flag );
 }
 
 void init_perif()
