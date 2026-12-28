@@ -23,3 +23,4 @@ platform active {Vivado_platform}
 platform generate
 platform active {Vivado_platform}
 platform generate -domains 
+platform generate

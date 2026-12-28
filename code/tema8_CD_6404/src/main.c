@@ -96,7 +96,6 @@ int main( void )
 	xPortInstallInterruptHandler(XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR, btnInterrupt, &btn);
 	vPortEnableInterrupt( XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR );
 	XGpio_InterruptGlobalEnable(&btn);
-	XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
 	vTaskStartScheduler();
 	for( ;; );
 }
@@ -104,22 +103,30 @@ int main( void )
 static void prvProces1( void *pvParameters)
 {
 	extern XGpio btn;
-	uint8_t btn0_state, prevBtn0_state;
-	uint8_t btn_code;
-	prevBtn0_state = XGpio_DiscreteRead(&btn, 1) & 0x01;
+	uint8_t prevBtn;
+	uint8_t now, rising, code;
+	int i;
+
+	prevBtn = XGpio_DiscreteRead(&btn, 1) & 0x0F;
+	XGpio_InterruptClear(&btn, XGPIO_IR_CH1_MASK);
+	XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
 
 	for( ;; )
 	{
 		xEventGroupWaitBits( btnGroup, EV_BTN, pdTRUE, pdFALSE, portMAX_DELAY );
-		vTaskDelay(2*DELAY_10MS);
+		vTaskDelay(DELAY_10MS);
 
-		btn0_state = XGpio_DiscreteRead(&btn, 1) & 0x01;
-		if((btn0_state & 0x01) == 1 && prevBtn0_state == 0)
+		now = XGpio_DiscreteRead(&btn, 1) & 0x0F;
+		rising = now & (~prevBtn);
+		for(i = 0; i < 4; i++)
 		{
-			btn_code = BTN0;
-			xQueueSend(xQueue, &btn_code, 0);
+			if(rising & (1 << i))
+			{
+				code = i;
+				xQueueSend(xQueue, &code, 0);
+			}
 		}
-		prevBtn0_state = btn0_state;
+		prevBtn = now;
 		XGpio_InterruptClear( &btn, XGPIO_IR_CH1_MASK );
 		XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
 	}
@@ -139,7 +146,7 @@ static void prvProces2( void *pvParameters){
 void btnInterrupt( void *CallbackRef )
 {
 	BaseType_t flag = pdFALSE;
-	XGpio *pBtn = ( XGpio * ) CallbackRef;   /* same as &btn */
+	XGpio *pBtn = ( XGpio * ) CallbackRef;
 	XGpio_InterruptDisable(pBtn, XGPIO_IR_CH1_MASK);
 	XGpio_InterruptClear( pBtn, XGPIO_IR_CH1_MASK );
 	xEventGroupSetBitsFromISR( btnGroup, EV_BTN, &flag );
