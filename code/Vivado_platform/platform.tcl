@@ -19,3 +19,7 @@ platform generate -domains
 platform active {Vivado_platform}
 bsp reload
 platform generate -domains 
+platform active {Vivado_platform}
+platform generate
+platform active {Vivado_platform}
+platform generate -domains 

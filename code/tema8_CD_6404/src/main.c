@@ -45,7 +45,9 @@
 
 static EventGroupHandle_t 	btnGroup;
 static TaskHandle_t			xProc1;
+static TaskHandle_t			xProc2;
 static QueueHandle_t xQueue = NULL;
+
 
 //=======================================================================//
 // PROTOTIPURI DE FUNCTII
@@ -58,6 +60,7 @@ void init_perif(void); // initializare periferice
 XGpio led, btn, sw;
 
 static void prvProces1( void *pvParameters);
+static void prvProces2( void *pvParameters);
 void btnInterrupt( void *CallbackRef );
 
 int main( void )
@@ -80,8 +83,15 @@ int main( void )
 			( const char * ) "DC_Proces1",
 			configMINIMAL_STACK_SIZE,
 			NULL,
-			tskIDLE_PRIORITY,
+			tskIDLE_PRIORITY + 2,
 			&xProc1 );
+
+	xTaskCreate( prvProces2,
+			( const char * ) "DC_Proces2",
+			configMINIMAL_STACK_SIZE,
+			NULL,
+			tskIDLE_PRIORITY + 1,
+			&xProc2 );
 
 	xPortInstallInterruptHandler(XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR, btnInterrupt, &btn);
 	vPortEnableInterrupt( XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR );
@@ -112,6 +122,17 @@ static void prvProces1( void *pvParameters)
 		prevBtn0_state = btn0_state;
 		XGpio_InterruptClear( &btn, XGPIO_IR_CH1_MASK );
 		XGpio_InterruptEnable(&btn, XGPIO_IR_CH1_MASK);
+	}
+}
+
+static void prvProces2( void *pvParameters){
+	uint8_t codeReceiver;
+	for( ;; )
+	{
+		if(xQueueReceive(xQueue, &codeReceiver, portMAX_DELAY) == pdPASS)
+		{
+			xil_printf("Cod primit: %d\r\n", codeReceiver);
+		}
 	}
 }
 
