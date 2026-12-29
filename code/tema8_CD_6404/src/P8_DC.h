@@ -17,7 +17,7 @@ extern "C" {
 #define CMD_DUTY_INC			0x03
 
 #define DUTY_MIN				  0
-#define DUTY_MAX				100
+#define DUTY_MAX				160
 #define DUTY_STEP				 10
 
 void init_perif(void); // initializare periferice

@@ -21,6 +21,8 @@
 #include "xil_printf.h"
 #include "xparameters.h"
 #include "xgpio.h"
+#include "xuartlite.h"
+/* Custom includes. */
 #include "P8_DC.h"
 
 //=======================================================================//
@@ -42,10 +44,11 @@
 static EventGroupHandle_t 	btnGroup;
 static TaskHandle_t			xProc1;
 static TaskHandle_t			xProc2;
+static TaskHandle_t			xProc3;
+static TaskHandle_t			xProc4;
 static QueueHandle_t xQueue = NULL;
 volatile uint8_t dutyCycle[4] = {0, 0, 0, 0};
 volatile int8_t selectedConn;
-
 
 //=======================================================================//
 // PROTOTIPURI DE FUNCTII
@@ -53,12 +56,15 @@ volatile int8_t selectedConn;
 
 static void prvProces1( void *pvParameters);
 static void prvProces2( void *pvParameters);
+static void prvProces3( void *pvParameters);
+static void prvProces4( void *pvParameters);
 
 
 
 /*-----------------------------------------------------------*/
 
 XGpio led, btn, sw;
+XUartLite uart;
 
 
 int main( void )
@@ -81,15 +87,29 @@ int main( void )
 			( const char * ) "DC_Proces1",
 			configMINIMAL_STACK_SIZE,
 			NULL,
-			tskIDLE_PRIORITY + 2,
+			tskIDLE_PRIORITY + 4,
 			&xProc1 );
 
 	xTaskCreate( prvProces2,
 			( const char * ) "DC_Proces2",
 			configMINIMAL_STACK_SIZE,
 			NULL,
-			tskIDLE_PRIORITY + 1,
+			tskIDLE_PRIORITY + 3,
 			&xProc2 );
+
+	xTaskCreate( prvProces3,
+			( const char * ) "DC_Proces3",
+			configMINIMAL_STACK_SIZE,
+			NULL,
+			tskIDLE_PRIORITY + 2,
+			&xProc3 );
+
+	xTaskCreate( prvProces4,
+			( const char * ) "DC_Proces4",
+			configMINIMAL_STACK_SIZE,
+			NULL,
+			tskIDLE_PRIORITY + 1,
+			&xProc4 );
 
 	xPortInstallInterruptHandler(XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR, btnInterrupt, &btn);
 	vPortEnableInterrupt( XPAR_AXI_INTC_0_AXI_GPIO_2_IP2INTC_IRPT_INTR );
@@ -173,6 +193,80 @@ static void prvProces2( void *pvParameters){
 	}
 }
 
+static void prvProces3( void *pvParameters){
+	extern XGpio led;
+	TickType_t xLastWakeTime;
+	xLastWakeTime = xTaskGetTickCount();
+	u32 pattern;
+	u32 lastPattern = 0xFFFFFFFF;
+	s8 selectedConn_local;
+	u8 dutyCycle_local, N;
+
+	for( ;; )
+	{
+		vTaskDelayUntil( &xLastWakeTime, pdMS_TO_TICKS(50) );
+		selectedConn_local = selectedConn;
+		dutyCycle_local = dutyCycle[selectedConn_local];
+		N = dutyCycle_local / DUTY_STEP;
+		if(N > 16) N = 16;
+		pattern = (1UL << N) - 1;
+		XGpio_DiscreteWrite(&led, 1, pattern);
+		if(pattern != lastPattern)
+		{
+			xil_printf("Bar: conector %d, nivel %d, LED 0x%x\r\n", selectedConn_local, N, pattern);
+			lastPattern = pattern;
+		}
+	}
+}
+
+static void prvProces4( void *pvParameters )
+{
+    u8 count;
+    u8 cmd;
+    s8 selectedConn_local;
+    int i;
+
+    for( ;; )
+    {
+        vTaskDelay( DELAY_10MS );
+
+        count = XUartLite_Recv( &uart, &cmd, 1 );
+        if( count > 0 )
+        {
+            switch( cmd )
+            {
+            case '?':
+                xil_printf( "Lista comenzi:\r\n" );
+                xil_printf( " ? - lista comenzi\r\n" );
+                xil_printf( " p - factorii de umplere (conectorul selectat e marcat)\r\n" );
+                break;
+
+            case 'p':
+                selectedConn_local = selectedConn;
+                for( i = 0; i < 4; i++ )
+                {
+                    if( i == selectedConn_local )
+                    {
+                        xil_printf( "Conector %d: %d (selectat)\r\n", i, dutyCycle[i] );
+                    }
+                    else
+                    {
+                        xil_printf( "Conector %d: %d\r\n", i, dutyCycle[i] );
+                    }
+                }
+                break;
+
+            case '\r':
+            case '\n':
+                break;                      /* ignore Enter */
+
+            default:
+                xil_printf( "Comanda necunoscuta.\r\n" );
+                break;
+            }
+        }
+    }
+}
 void btnInterrupt( void *CallbackRef )
 {
 	BaseType_t flag = pdFALSE;
@@ -186,6 +280,7 @@ void btnInterrupt( void *CallbackRef )
 void init_perif()
 {
 	extern XGpio led, btn, sw;
+	int uartCheck;
 
 	// Initializare sw
 	XGpio_Initialize(&sw, XPAR_AXI_GPIO_0_DEVICE_ID);
@@ -198,5 +293,8 @@ void init_perif()
 	// Initializare butoane
 	XGpio_Initialize(&btn, XPAR_AXI_GPIO_2_DEVICE_ID);
 	XGpio_SetDataDirection(&btn, 1, 0xFFFF);
+
+	uartCheck = XUartLite_Initialize(&uart, XPAR_UARTLITE_0_DEVICE_ID);
+	if(uartCheck != XST_SUCCESS) xil_printf("Uart neinitializat.\r\n");
 }
 
