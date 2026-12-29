@@ -43,15 +43,18 @@ static EventGroupHandle_t 	btnGroup;
 static TaskHandle_t			xProc1;
 static TaskHandle_t			xProc2;
 static QueueHandle_t xQueue = NULL;
-volatile uint8_t dutyCycle[4];
-volatile uint8_t selectedCmd;
+volatile uint8_t dutyCycle[4] = {0, 0, 0, 0};
+volatile int8_t selectedConn;
 
 
 //=======================================================================//
 // PROTOTIPURI DE FUNCTII
 //=======================================================================//
 
-void init_perif(void); // initializare periferice
+static void prvProces1( void *pvParameters);
+static void prvProces2( void *pvParameters);
+
+
 
 /*-----------------------------------------------------------*/
 
@@ -133,48 +136,38 @@ static void prvProces2( void *pvParameters){
 	{
 		if(xQueueReceive(xQueue, &codeReceiver, portMAX_DELAY) == pdPASS)
 		{
-			xil_printf("Cod primit: %d\r\n", codeReceiver);
 			switch(codeReceiver)
 			{
 			case CMD_SEL_DEC:
-				xil_printf("Decrementare selectie\r\n");
-				selectedCmd--;
+				selectedConn--;
+				if(selectedConn < 0) selectedConn = 3;
 				break;
 			case CMD_SEL_INC:
-				xil_printf("Incrementare selectie\r\n");
-				selectedCmd++;
+				selectedConn++;
+				if(selectedConn > 3) selectedConn = 0;
 				break;
 			case CMD_DUTY_DEC:
-				xil_printf("Decrementare factor de umplere\r\n");
-				if(dutyCycle[codeReceiver] <= 0)
+				if(dutyCycle[selectedConn] >= DUTY_STEP)
 				{
-					dutyCycle[codeReceiver] = 0;
-				}
-				else if(dutyCycle[codeReceiver] >= 100)
-				{
-					dutyCycle[codeReceiver] = 100;
+					dutyCycle[selectedConn] -= DUTY_STEP;
 				}
 				else
 				{
-					dutyCycle[codeReceiver] -= 10;
+					dutyCycle[selectedConn] = DUTY_MIN;
 				}
 				break;
 			case CMD_DUTY_INC:
-				xil_printf("Incrementare factor de umplere\r\n");
-				if(dutyCycle[codeReceiver] <= 0)
+				if(dutyCycle[selectedConn] + DUTY_STEP <= DUTY_MAX)
 				{
-					dutyCycle[codeReceiver] = 0;
-				}
-				else if(dutyCycle[codeReceiver] >= 100)
-				{
-					dutyCycle[codeReceiver] = 100;
+					dutyCycle[selectedConn] += DUTY_STEP;
 				}
 				else
 				{
-					dutyCycle[codeReceiver] += 10;
+					dutyCycle[selectedConn] = DUTY_MAX;
 				}
 				break;
 			}
+			xil_printf("Servo %d: %d%%\r\n", selectedConn, dutyCycle[selectedConn]);
 		}
 
 	}

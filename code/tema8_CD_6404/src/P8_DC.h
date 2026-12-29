@@ -16,12 +16,15 @@ extern "C" {
 #define CMD_DUTY_DEC			0x02
 #define CMD_DUTY_INC			0x03
 
-static void prvProces1( void *pvParameters);
-static void prvProces2( void *pvParameters);
+#define DUTY_MIN				  0
+#define DUTY_MAX				100
+#define DUTY_STEP				 10
+
+void init_perif(void); // initializare periferice
 void btnInterrupt( void *CallbackRef );
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* MODULE_NAME_H */
+#endif /* P8_DC_H */
