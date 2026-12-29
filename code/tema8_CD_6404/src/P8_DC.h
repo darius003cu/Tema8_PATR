@@ -16,6 +16,9 @@ extern "C" {
 #define CMD_DUTY_DEC			0x02
 #define CMD_DUTY_INC			0x03
 
+static void prvProces1( void *pvParameters);
+static void prvProces2( void *pvParameters);
+void btnInterrupt( void *CallbackRef );
 
 #ifdef __cplusplus
 }

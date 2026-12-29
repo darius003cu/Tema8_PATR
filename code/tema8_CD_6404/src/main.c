@@ -57,9 +57,6 @@ void init_perif(void); // initializare periferice
 
 XGpio led, btn, sw;
 
-static void prvProces1( void *pvParameters);
-static void prvProces2( void *pvParameters);
-void btnInterrupt( void *CallbackRef );
 
 int main( void )
 {
