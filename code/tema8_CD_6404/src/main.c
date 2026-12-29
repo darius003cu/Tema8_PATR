@@ -21,16 +21,12 @@
 #include "xil_printf.h"
 #include "xparameters.h"
 #include "xgpio.h"
+#include "P8_DC.h"
 
 //=======================================================================//
 // CONSTANTE
 //=======================================================================//
 
-#define BTN0				0x01
-#define BTN1				0x02
-#define BTN2				0x04
-#define BTN3				0x08
-#define EV_BTN				0x01
 #define TIMER_ID	1
 #define DELAY_20_SECONDS	20000UL
 #define DELAY_1_SECOND		1000UL
@@ -47,6 +43,8 @@ static EventGroupHandle_t 	btnGroup;
 static TaskHandle_t			xProc1;
 static TaskHandle_t			xProc2;
 static QueueHandle_t xQueue = NULL;
+volatile uint8_t dutyCycle[4];
+volatile uint8_t selectedCmd;
 
 
 //=======================================================================//
@@ -139,7 +137,49 @@ static void prvProces2( void *pvParameters){
 		if(xQueueReceive(xQueue, &codeReceiver, portMAX_DELAY) == pdPASS)
 		{
 			xil_printf("Cod primit: %d\r\n", codeReceiver);
+			switch(codeReceiver)
+			{
+			case CMD_SEL_DEC:
+				xil_printf("Decrementare selectie\r\n");
+				selectedCmd--;
+				break;
+			case CMD_SEL_INC:
+				xil_printf("Incrementare selectie\r\n");
+				selectedCmd++;
+				break;
+			case CMD_DUTY_DEC:
+				xil_printf("Decrementare factor de umplere\r\n");
+				if(dutyCycle[codeReceiver] <= 0)
+				{
+					dutyCycle[codeReceiver] = 0;
+				}
+				else if(dutyCycle[codeReceiver] >= 100)
+				{
+					dutyCycle[codeReceiver] = 100;
+				}
+				else
+				{
+					dutyCycle[codeReceiver] -= 10;
+				}
+				break;
+			case CMD_DUTY_INC:
+				xil_printf("Incrementare factor de umplere\r\n");
+				if(dutyCycle[codeReceiver] <= 0)
+				{
+					dutyCycle[codeReceiver] = 0;
+				}
+				else if(dutyCycle[codeReceiver] >= 100)
+				{
+					dutyCycle[codeReceiver] = 100;
+				}
+				else
+				{
+					dutyCycle[codeReceiver] += 10;
+				}
+				break;
+			}
 		}
+
 	}
 }
 
