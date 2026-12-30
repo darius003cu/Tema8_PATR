@@ -160,6 +160,29 @@ int main( void )
     for( ;; );
 }
 
+/**
+ * @brief  Procesul 1: gestionarea butoanelor (bazat pe întreruperi, detecție pe front crescător).
+ *
+ * @details Se blochează pe bitul de eveniment EV_BTN, setat de btnInterrupt()
+ *          când se modifică starea GPIO-ului butoanelor. ISR-ul dezactivează
+ *          întreruperea GPIO, deci task-ul este trezit o singură dată pentru
+ *          o serie de schimbări (bounce).
+ *          După trezire, task-ul:
+ *            1. citește cele 4 butoane (mascate cu BTN_MASK),
+ *            2. calculează fronturile crescătoare față de starea anterioară,
+ *            3. trimite în DC_queue câte un index de buton (0..3) pentru fiecare
+ *               front crescător (fără blocare; dacă coada este plină se
+ *               incrementează lostPresses),
+ *            4. așteaptă DELAY_DEBOUNCE_MS pentru stabilizarea contactului,
+ *            5. memorează starea stabilizată ca stare anterioară,
+ *            6. șterge și reactivează întreruperea GPIO.
+ *
+ * @note   Scrie: DC_queue, lostPresses.
+ *         Citește: GPIO-ul butoanelor.
+ *         Prioritate: cea mai mare dintre cele patru procese.
+ *
+ * @param  pvParameters neutilizat.
+ */
 static void DC_proces1( void *pvParameters )
 {
     u8 prevBtn;
@@ -200,6 +223,26 @@ static void DC_proces1( void *pvParameters )
     }
 }
 
+/**
+ * @brief  Procesul 2: primește comenzile de la butoane și ajustează ieșirile PWM.
+ *
+ * @details Se blochează pe DC_queue (portMAX_DELAY). Maparea butoanelor:
+ *            - BTN0 (CMD_SEL_DEC):  selectează conectorul anterior (0 -> 3 ciclic)
+ *            - BTN1 (CMD_SEL_INC):  selectează conectorul următor (3 -> 0 ciclic)
+ *            - BTN2 (CMD_DUTY_DEC): scade nivelul conectorului selectat
+ *            - BTN3 (CMD_DUTY_INC): crește nivelul conectorului selectat
+ *          Valoarea memorată în dutyCycle[] este între 0 și DUTY_MAX, în pași
+ *          de DUTY_STEP, adică 16 niveluri (câte unul pentru fiecare LED al
+ *          bargraf-ului). Valoarea saturează la DUTY_MIN și DUTY_MAX. După
+ *          fiecare modificare a factorului de umplere, setPwm() actualizează
+ *          timer-ul hardware al conectorului respectiv.
+ *          Scrie în log o linie pentru fiecare comandă primită.
+ *
+ * @note   Acesta este singurul proces care SCRIE dutyCycle[] și selectedConn.
+ *         Procesele 3 și 4 doar le citesc.
+ *
+ * @param  pvParameters neutilizat.
+ */
 static void DC_proces2( void *pvParameters )
 {
     u8 codeReceiver;
@@ -270,6 +313,25 @@ static void DC_proces2( void *pvParameters )
     }
 }
 
+/**
+ * @brief  Procesul 3: bargraf cu LED-uri pentru nivelul PWM al conectorului selectat.
+ *
+ * @details Task periodic, cu perioada DELAY_BAR_MS (50 ms), folosind
+ *          vTaskDelayUntil(), astfel încât perioada să nu derive în funcție
+ *          de timpul de execuție.
+ *          În fiecare perioadă copiază în variabile locale selectedConn și
+ *          factorul de umplere al acestuia, calculează nivelul (0..16) și
+ *          aprinde cele mai puțin semnificative "nivel" LED-uri:
+ *              pattern = (1 << level) - 1      (0 -> 0x0000, 16 -> 0xFFFF)
+ *          Modelul este scris în GPIO-ul LED-urilor și publicat în ledPattern
+ *          pentru Procesul 4. Se afișează o linie de log doar când modelul
+ *          se schimbă, pentru a nu inunda portul serial.
+ *
+ * @note   Citește: selectedConn, dutyCycle[].
+ *         Scrie: GPIO-ul LED-urilor, ledPattern.
+ *
+ * @param  pvParameters neutilizat.
+ */
 static void DC_proces3( void *pvParameters )
 {
     TickType_t xLastWakeTime;
@@ -325,6 +387,27 @@ static void printPwm( void )
     }
 }
 
+/**
+ * @brief  Procesul 4: interfață serială și logger.
+ *
+ * @details Interoghează UART-ul la fiecare 10 ms cu XUartLite_Recv() fără
+ *          blocare (un caracter la un moment dat) și răspunde la comenzile
+ *          de interogare:
+ *            - '?'  lista comenzilor
+ *            - 'b'  starea curentă a celor 4 butoane (hexazecimal)
+ *            - 'p'  nivelul (0..16) celor 4 conectori PWM, cel selectat fiind marcat
+ *            - 'l'  modelul curent al bargraf-ului de LED-uri
+ *            - 's'  stare completă: butoane, niveluri PWM, model LED-uri,
+ *                   apăsări pierdute
+ *          Tasta Enter ('\r', '\n') este ignorată; orice alt caracter
+ *          afișează mesajul "comandă necunoscută".
+ *
+ * @note   Doar citește datele partajate (dutyCycle[], selectedConn,
+ *         ledPattern, lostPresses). Cea mai mică prioritate dintre cele
+ *         patru procese.
+ *
+ * @param  pvParameters neutilizat.
+ */
 static void DC_proces4( void *pvParameters )
 {
     u8 count;
@@ -381,6 +464,15 @@ static void DC_proces4( void *pvParameters )
     }
 }
 
+/**
+ * @brief  ISR-ul butoanelor: semnalizează Procesul 1.
+ * @details Dezactivează și șterge întreruperea GPIO (bounce-ul nu o mai
+ *          poate redeclanșa), apoi setează EV_BTN în DC_btnGroup cu varianta
+ *          FromISR a API-ului și cedează procesorul dacă a fost trezit un
+ *          task cu prioritate mai mare. Procesul 1 reactivează întreruperea
+ *          după ce contactul s-a stabilizat.
+ * @param  CallbackRef pointer către instanța XGpio a butoanelor.
+ */
 void btnInterrupt( void *CallbackRef )
 {
     BaseType_t flag = pdFALSE;
@@ -423,6 +515,16 @@ void init_perif( void )
     }
 }
 
+/**
+ * @brief  Setează semnalul PWM al unui conector.
+ * @details Perioada 20 ms (PWM_PERIOD_CYC). Timpul în starea înaltă este
+ *          liniar în funcție de nivel: nivel 0 -> 1 ms, nivel 16 -> 2 ms
+ *          (stil servo). Timer-ul 1 comandă conectorul 0 ... timer-ul 4
+ *          comandă conectorul 3; timer-ul 0 (tick-ul RTOS) nu este atins
+ *          niciodată. Secvența: dezactivare, configurare, activare.
+ * @param  connector 0..3
+ * @param  level     0..PWM_MAX_LEVEL (limitat la acest interval)
+ */
 void setPwm( u8 connector, u8 level )
 {
     u32 high;
