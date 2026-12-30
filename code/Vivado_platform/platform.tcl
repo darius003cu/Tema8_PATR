@@ -26,3 +26,12 @@ platform generate -domains
 platform generate
 platform generate
 platform generate
+platform active {Vivado_platform}
+platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
+platform generate -domains 
+platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
+platform generate -domains 
+platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
+platform generate -domains 
+platform config -updatehw {D:/IEEIA_IAIE/Anul_IV/Semestrul_1/PATR/mb_boolean_freertos/mb_boolean_wrapper.xsa}
+platform generate -domains 

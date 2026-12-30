@@ -22,6 +22,8 @@ extern "C" {
 
 void init_perif(void); // initializare periferice
 void btnInterrupt( void *CallbackRef );
+void setPwm( uint8_t connector, uint8_t level );   /* prototype, before init_perif */
+
 
 #ifdef __cplusplus
 }

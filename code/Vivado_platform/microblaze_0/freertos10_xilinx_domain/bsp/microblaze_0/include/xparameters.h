@@ -553,7 +553,7 @@
 /******************************************************************/
 
 /* Definitions for driver GPIO */
-#define XPAR_XGPIO_NUM_INSTANCES 7
+#define XPAR_XGPIO_NUM_INSTANCES 6
 
 /* Definitions for peripheral AXI_GPIO_0 */
 #define XPAR_AXI_GPIO_0_BASEADDR 0x40000000
@@ -603,14 +603,6 @@
 #define XPAR_AXI_GPIO_5_IS_DUAL 0
 
 
-/* Definitions for peripheral AXI_GPIO_6 */
-#define XPAR_AXI_GPIO_6_BASEADDR 0x40060000
-#define XPAR_AXI_GPIO_6_HIGHADDR 0x4006FFFF
-#define XPAR_AXI_GPIO_6_DEVICE_ID 6
-#define XPAR_AXI_GPIO_6_INTERRUPT_PRESENT 0
-#define XPAR_AXI_GPIO_6_IS_DUAL 0
-
-
 /******************************************************************/
 
 /* Canonical definitions for peripheral AXI_GPIO_0 */
@@ -654,13 +646,6 @@
 #define XPAR_GPIO_5_DEVICE_ID XPAR_AXI_GPIO_5_DEVICE_ID
 #define XPAR_GPIO_5_INTERRUPT_PRESENT 0
 #define XPAR_GPIO_5_IS_DUAL 0
-
-/* Canonical definitions for peripheral AXI_GPIO_6 */
-#define XPAR_GPIO_6_BASEADDR 0x40060000
-#define XPAR_GPIO_6_HIGHADDR 0x4006FFFF
-#define XPAR_GPIO_6_DEVICE_ID XPAR_AXI_GPIO_6_DEVICE_ID
-#define XPAR_GPIO_6_INTERRUPT_PRESENT 0
-#define XPAR_GPIO_6_IS_DUAL 0
 
 
 /******************************************************************/
@@ -716,13 +701,41 @@
 /******************************************************************/
 
 /* Definitions for driver TMRCTR */
-#define XPAR_XTMRCTR_NUM_INSTANCES 1U
+#define XPAR_XTMRCTR_NUM_INSTANCES 5U
 
 /* Definitions for peripheral AXI_TIMER_0 */
 #define XPAR_AXI_TIMER_0_DEVICE_ID 0U
 #define XPAR_AXI_TIMER_0_BASEADDR 0x41C00000U
 #define XPAR_AXI_TIMER_0_HIGHADDR 0x41C0FFFFU
 #define XPAR_AXI_TIMER_0_CLOCK_FREQ_HZ 100000000U
+
+
+/* Definitions for peripheral AXI_TIMER_1 */
+#define XPAR_AXI_TIMER_1_DEVICE_ID 1U
+#define XPAR_AXI_TIMER_1_BASEADDR 0x41C10000U
+#define XPAR_AXI_TIMER_1_HIGHADDR 0x41C1FFFFU
+#define XPAR_AXI_TIMER_1_CLOCK_FREQ_HZ 100000000U
+
+
+/* Definitions for peripheral AXI_TIMER_2 */
+#define XPAR_AXI_TIMER_2_DEVICE_ID 2U
+#define XPAR_AXI_TIMER_2_BASEADDR 0x41C20000U
+#define XPAR_AXI_TIMER_2_HIGHADDR 0x41C2FFFFU
+#define XPAR_AXI_TIMER_2_CLOCK_FREQ_HZ 100000000U
+
+
+/* Definitions for peripheral AXI_TIMER_3 */
+#define XPAR_AXI_TIMER_3_DEVICE_ID 3U
+#define XPAR_AXI_TIMER_3_BASEADDR 0x41C30000U
+#define XPAR_AXI_TIMER_3_HIGHADDR 0x41C3FFFFU
+#define XPAR_AXI_TIMER_3_CLOCK_FREQ_HZ 100000000U
+
+
+/* Definitions for peripheral AXI_TIMER_4 */
+#define XPAR_AXI_TIMER_4_DEVICE_ID 4U
+#define XPAR_AXI_TIMER_4_BASEADDR 0x41C40000U
+#define XPAR_AXI_TIMER_4_HIGHADDR 0x41C4FFFFU
+#define XPAR_AXI_TIMER_4_CLOCK_FREQ_HZ 100000000U
 
 
 /******************************************************************/
@@ -732,6 +745,26 @@
 #define XPAR_TMRCTR_0_BASEADDR 0x41C00000U
 #define XPAR_TMRCTR_0_HIGHADDR 0x41C0FFFFU
 #define XPAR_TMRCTR_0_CLOCK_FREQ_HZ XPAR_AXI_TIMER_0_CLOCK_FREQ_HZ
+/* Canonical definitions for peripheral AXI_TIMER_1 */
+#define XPAR_TMRCTR_1_DEVICE_ID 1U
+#define XPAR_TMRCTR_1_BASEADDR 0x41C10000U
+#define XPAR_TMRCTR_1_HIGHADDR 0x41C1FFFFU
+#define XPAR_TMRCTR_1_CLOCK_FREQ_HZ XPAR_AXI_TIMER_1_CLOCK_FREQ_HZ
+/* Canonical definitions for peripheral AXI_TIMER_2 */
+#define XPAR_TMRCTR_2_DEVICE_ID 2U
+#define XPAR_TMRCTR_2_BASEADDR 0x41C20000U
+#define XPAR_TMRCTR_2_HIGHADDR 0x41C2FFFFU
+#define XPAR_TMRCTR_2_CLOCK_FREQ_HZ XPAR_AXI_TIMER_2_CLOCK_FREQ_HZ
+/* Canonical definitions for peripheral AXI_TIMER_3 */
+#define XPAR_TMRCTR_3_DEVICE_ID 3U
+#define XPAR_TMRCTR_3_BASEADDR 0x41C30000U
+#define XPAR_TMRCTR_3_HIGHADDR 0x41C3FFFFU
+#define XPAR_TMRCTR_3_CLOCK_FREQ_HZ XPAR_AXI_TIMER_3_CLOCK_FREQ_HZ
+/* Canonical definitions for peripheral AXI_TIMER_4 */
+#define XPAR_TMRCTR_4_DEVICE_ID 4U
+#define XPAR_TMRCTR_4_BASEADDR 0x41C40000U
+#define XPAR_TMRCTR_4_HIGHADDR 0x41C4FFFFU
+#define XPAR_TMRCTR_4_CLOCK_FREQ_HZ XPAR_AXI_TIMER_4_CLOCK_FREQ_HZ
 
 /******************************************************************/
 
